@@ -107,6 +107,10 @@ Before enabling recovery in a new environment:
 
 Configuration validation and rollback are separate future capabilities. Before implementing them, require plugin validation, a redacted configuration snapshot, explicit approval, post-change health checks and a tested rollback path. These are acceptance criteria, not claims of implemented functionality.
 
+## Interpreting recovery outcomes
+
+An accepted restart request is an intermediate outcome, not a recovered task. Operators should distinguish detection, restart acceptance and subsequent observed health. If the task remains failed, inspect the connector trace and dependency health before approving another attempt. Keep recovery disabled during configuration investigations until the failure cause is understood.
+
 ## Documentation
 
 - [Architecture and limitations](docs/architecture.md)
