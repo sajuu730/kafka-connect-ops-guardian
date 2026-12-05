@@ -95,6 +95,18 @@ The GitHub Actions CI workflow runs Maven verification and builds the container 
 - Root-cause classification is heuristic and should be treated as diagnostic assistance, not a definitive diagnosis.
 - A detected connector-level failure is reported, but the current automatic recovery path does not restart an entire connector.
 
+## Recovery change acceptance checklist
+
+Before enabling recovery in a new environment:
+
+1. Verify monitoring-only mode detects a failed task without issuing a restart.
+2. Enable recovery in an isolated test cluster and confirm the rolling restart budget and cooldown limit repeated failures.
+3. Simulate a rejected restart request and verify it is not reported as successful recovery.
+4. Confirm a subsequent status poll observes RUNNING before declaring recovery complete.
+5. Restart Guardian and account for the loss of its in-memory restart budget before re-enabling recovery.
+
+Configuration validation and rollback are separate future capabilities. Before implementing them, require plugin validation, a redacted configuration snapshot, explicit approval, post-change health checks and a tested rollback path. These are acceptance criteria, not claims of implemented functionality.
+
 ## Documentation
 
 - [Architecture and limitations](docs/architecture.md)
