@@ -111,6 +111,10 @@ Configuration validation and rollback are separate future capabilities. Before i
 
 An accepted restart request is an intermediate outcome, not a recovered task. Operators should distinguish detection, restart acceptance and subsequent observed health. If the task remains failed, inspect the connector trace and dependency health before approving another attempt. Keep recovery disabled during configuration investigations until the failure cause is understood.
 
+## Restart budget incident handover
+
+Before restarting Guardian itself, disable automated recovery and record the affected connector/task IDs, recent restart requests and last observed task states. After startup, inspect Connect status again before enabling recovery: the previous in-memory restart budget is not restored. Keep a single recovery-enabled replica during the handover.
+
 ## Documentation
 
 - [Architecture and limitations](docs/architecture.md)
