@@ -129,3 +129,7 @@ Never expose the Connect REST API publicly. Use TLS, authentication, network pol
 ## License
 
 MIT. See LICENSE.
+
+## Recovery safety checklist
+
+Before enabling automated recovery, inspect the failed task trace, verify the configured cooldown and restart limit, and confirm incident delivery. Leave recovery disabled when investigating persistent configuration or authentication failures.
