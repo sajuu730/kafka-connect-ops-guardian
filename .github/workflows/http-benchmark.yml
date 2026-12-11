@@ -1,0 +1,57 @@
+name: Guardian HTTP benchmark
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/http-benchmark.yml']
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - name: Start local integration stack
+        run: docker compose up -d --build
+      - name: Wait for Guardian
+        run: |
+          for i in $(seq 1 90); do
+            if curl -fsS http://localhost:8080/actuator/health | grep -q '"UP"'; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Generate k6 scenario
+        run: |
+          mkdir -p benchmark-results
+          cat > benchmark-results/http.js <<'EOF'
+          import http from 'k6/http';
+          import { check, sleep } from 'k6';
+          export const options = {
+            stages: [{duration:'30s',target:50},{duration:'5m',target:50},{duration:'30s',target:0}],
+            thresholds: {http_req_failed:['rate<0.001'],http_req_duration:['p(95)<200'],checks:['rate>=0.999']},
+            summaryTrendStats:['avg','med','p(95)','p(99)','max']
+          };
+          export default function () {
+            const health = http.get('http://localhost:8080/actuator/health');
+            check(health, {'health UP': r => r.status === 200 && r.body.includes('"UP"')});
+            const metrics = http.get('http://localhost:8080/actuator/prometheus');
+            check(metrics, {'metrics available': r => r.status === 200 && r.body.includes('# HELP')});
+            sleep(1);
+          }
+          EOF
+          chmod 777 benchmark-results
+      - name: Run k6 and record measured results
+        run: |
+          lscpu > benchmark-results/environment.txt
+          free -m >> benchmark-results/environment.txt
+          git rev-parse HEAD >> benchmark-results/environment.txt
+          docker run --rm --network host -v "$PWD/benchmark-results:/results" grafana/k6:0.54.0 run --summary-export=/results/summary.json /results/http.js | tee benchmark-results/console.txt
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guardian-http-benchmark
+          path: benchmark-results/
+      - name: Stop stack
+        if: always()
+        run: docker compose down -v
