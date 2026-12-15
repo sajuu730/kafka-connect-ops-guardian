@@ -134,4 +134,4 @@ MIT. See LICENSE.
 
 Before enabling automated recovery, inspect the failed task trace, verify the configured cooldown and restart limit, and confirm incident delivery. Leave recovery disabled when investigating persistent configuration or authentication failures.
 
-**Verification checklist:** Capture connector/task state and error traces before recovery; verify task health and lag after restart and avoid repeated restart loops.
+**How to verify:** Treat a restart request as an attempt, not proof of recovery. Recheck the individual task state and, where available, confirm progress over the next observation interval. Record the failed trace before restart so an unchanged failure can be investigated without another restart loop.
